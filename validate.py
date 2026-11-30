@@ -24,6 +24,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -332,6 +333,12 @@ def main():
     if coverage < MIN_COORD_COVERAGE:
         failures.append('coordinate coverage %.2f%% is below the %.0f%% floor'
                         % (100 * coverage, 100 * MIN_COORD_COVERAGE))
+
+    # A country code that is not two capital letters is a subdivision that
+    # Wikidata has labelled as a country, never a country.
+    odd = sorted(c for c in countries_of(new) if not re.fullmatch('[A-Z]{2}', c))
+    if odd:
+        failures.append('not ISO 3166-1 alpha-2 country codes: ' + ', '.join(odd))
 
     baseline = resolve_baseline(args.baseline)
     if baseline is None:

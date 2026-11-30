@@ -35,6 +35,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -79,6 +80,9 @@ from naming import _usable, alt_names_for, resolve_name   # noqa: F401
 
 # --- the entity index -------------------------------------------------------
 
+ALPHA2 = re.compile('[A-Z]{2}')
+
+
 def build_index(entities_dir):
     """One pass over every shard, collecting the entities that identify
     countries, divisions and languages. These are scattered across shards
@@ -102,7 +106,11 @@ def build_index(entities_dir):
         with open(os.path.join(entities_dir, name), encoding='utf-8') as handle:
             for line in handle:
                 record = json.loads(line)
-                iso1 = record.get('iso_3166_1')
+                # ISO 3166-1 alpha-2 is two capital letters. Wikidata has given
+                # a subdivision a subdivision code here (Wales, GB-WLS), which
+                # would otherwise ship as a country of its own and take its
+                # settlements out of the real one.
+                iso1 = [c for c in record.get('iso_3166_1') or () if ALPHA2.fullmatch(c)]
                 if iso1:
                     country_records[record['id']] = record
                     for code in iso1:
