@@ -122,6 +122,8 @@ Field-by-field fill rates are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 | `data/<CC>.ndjson` | one JSON object per line: country, then each region followed by its settlements. Streamable in constant memory, which matters: the largest country is 76 MB. |
 | `json/<CC>.json` | the same record as one nested document |
 | `csv/<CC>.csv` | one row per settlement, flat |
+| `names/<lang>/<CC>.ndjson` | the same places named in another language, only where the name differs |
+| `names/<lang>.json` | which of those files exist, with their checksums |
 
 Every file's sha256 and byte count is in `manifest.json`, so a fetch can be
 verified. Files are named by ISO code, so a country renamed upstream cannot

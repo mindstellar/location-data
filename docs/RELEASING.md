@@ -105,6 +105,8 @@ releases/<version>/LICENSE            CC0, beside the data it applies to
 releases/<version>/data/<CC>.ndjson   canonical records, streamable
 releases/<version>/json/<CC>.json     the same record, nested
 releases/<version>/csv/<CC>.csv       the same record, flat
+releases/<version>/names/<lang>/<CC>.ndjson  the places' names in one language
+releases/<version>/names/<lang>.json  which of those files exist
 releases/latest.json                  which version is current
 ```
 

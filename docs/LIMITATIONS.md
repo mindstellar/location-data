@@ -403,8 +403,8 @@ defect an earlier release caused in a consumer that matched on the id alone.
   record. 2,715 rows, cut only where there are at least two commas and an
   administrative word after the first, so `Washington, D.C.` and
   `Frankfurt, Oder` keep theirs.
-- **Names are accent-folded.** `name` is ASCII; the unfolded form is not
-  currently kept. Letters Unicode will not decompose -- Polish `ł`, Turkish
+- **Names are accent-folded.** `name` is ASCII; the unfolded form is only in
+  `names/`, for the languages listed there. Letters Unicode will not decompose -- Polish `ł`, Turkish
   dotless `ı`, Norwegian `ø`, Serbian `đ`, German `ß` -- are transliterated
   rather than dropped. They used to be deleted mid-word, so Chelmno shipped as
   `Chemno` and Ilica as `Ilca`.
@@ -419,3 +419,18 @@ output and the same `s_version`. Every count above comes from
 `build-stats.json`, which ships with each release and records per country how
 many settlements were seen, how many reached no division, and how many were
 dropped for having no usable name or no coordinates.
+
+## Names in other languages
+
+`names/` holds what Wikidata calls each place in 31 languages. English has no
+file, because the names in `data/` are the English ones.
+
+- A row is listed only where the name differs from the one in `data/`. A missing
+  row means "use the stored name", either because the two are equal or because
+  Wikidata has no label in that language.
+- A label in the wrong script is left out. So is one longer than 100 characters.
+- Two places in one region never get the same name. The stored names carry
+  "(Region)" where they would, and the translated ones do not, so the translation
+  is dropped and the place keeps its stored name.
+- Labels are as good as Wikidata's. Some were written by a program, above all for
+  small places. Fix one there, and the next release has it.

@@ -70,6 +70,7 @@ from emit import (
     write_country_csv,
     write_country_json,
 )
+from names import country_names, write_indexes, write_names
 
 # Re-exported, not used here. The decision functions moved out of this module
 # but its name is where the tests and tools reach for them, and leaving those
@@ -905,6 +906,13 @@ def main():
         for stale in os.listdir(directory):
             os.remove(os.path.join(directory, stale))
 
+    # The same places named in other languages, beside the dataset rather than
+    # in it. See names.py.
+    names_dir = os.path.join(args.out_dir, 'names')
+    shutil.rmtree(names_dir, ignore_errors=True)
+    os.makedirs(names_dir)
+    name_entries = {}
+
     # The division directly below the region, for every settlement that has
     # one. It is what tells two same-named places in one region apart. The
     # buckets are read rather than the passes above hooked, because both of
@@ -1042,6 +1050,10 @@ def main():
         data_filename, data_digest, data_bytes = write_canonical_ndjson(country, data_dir)
         json_filename, json_digest, json_bytes = write_country_json(country, json_dir)
         csv_filename, csv_digest, csv_bytes = write_country_csv(country, csv_dir)
+        by_lang = country_names(country, admin1_candidates, country_records.get(plan.country_qid),
+                                os.path.join(bucket_dir, '%s.jsonl' % iso2))
+        for lang, entry in write_names(iso2, by_lang, names_dir).items():
+            name_entries.setdefault(lang, []).append(entry)
         regions = len(country['regions'])
         cities = sum(len(r['settlements']) for r in country['regions'])
         neutral.append({
@@ -1112,9 +1124,12 @@ def main():
     # anything that changes a byte anyone can fetch has to move it. Fingerprinting
     # data/ alone meant compacting the JSON writer -- 500 MB off the release --
     # left the version identical and the change unpublishable.
+    # The names count too: each language's index carries the sha256 of its files.
+    names = write_indexes(name_entries, names_dir)
     fingerprint = hashlib.sha256('\n'.join(
-        '%s:%s' % (e['files'][fmt], e['sha256'][fmt])
-        for e in neutral for fmt in ('data', 'json', 'csv')
+        ['%s:%s' % (e['files'][fmt], e['sha256'][fmt])
+         for e in neutral for fmt in ('data', 'json', 'csv')]
+        + ['%s:%s' % (entry['file'], entry['sha256']) for entry in names.values()]
     ).encode('utf-8')).hexdigest()[:16]
 
     manifest = {
@@ -1129,6 +1144,7 @@ def main():
         'license': 'CC0-1.0',
         'source': 'https://www.wikidata.org/ (Wikidata truthy dump, CC0)',
         'countries': neutral,
+        'names': names,
     }
     with open(manifest_path, 'w', encoding='utf-8') as out:
         out.write(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
