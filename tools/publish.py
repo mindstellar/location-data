@@ -11,6 +11,8 @@ Layout in the bucket:
     releases/<version>/data/<CC>.ndjson    canonical records, streamable
     releases/<version>/json/<CC>.json      the same record, nested
     releases/<version>/csv/<CC>.csv        the same record, flat
+    releases/<version>/names/<lang>/<CC>.ndjson  the places' names in one language
+    releases/<version>/names/<lang>.json   which of those files exist
     releases/latest.json                   which version is current
 
 and in a second bucket, which never gets a public domain:
@@ -120,6 +122,12 @@ def collect(build_dir):
             path = os.path.join(source, name)
             if os.path.isfile(path):
                 out.append((path, '%s/%s' % (directory, name)))
+    # names/<lang>.json and names/<lang>/<CC>.ndjson, one level deeper.
+    for directory, below, files in os.walk(os.path.join(build_dir, 'names')):
+        below.sort()
+        for name in sorted(files):
+            path = os.path.join(directory, name)
+            out.append((path, os.path.relpath(path, build_dir).replace(os.sep, '/')))
     return out
 
 
@@ -127,7 +135,7 @@ def collect(build_dir):
 # claims "this code made that data", so it is only honest if these match the
 # tree the build ran from.
 BUILD_FILES = ('classify.py', 'contain.py', 'contracts.py', 'countryblock.py',
-               'emit.py', 'naming.py', 'dump_build.py', 'dump_scan.py')
+               'emit.py', 'names.py', 'naming.py', 'dump_build.py', 'dump_scan.py')
 
 RELEASE_NOTES = """\
 **%(countries)d countries · %(regions)s administrative divisions · \

@@ -170,8 +170,11 @@ def _strip_address(text):
     return head if head and _usable(head) else text
 
 
-def strip_qualifier(text):
+def strip_qualifier(text, usable=None):
     """(bare name, what was in the brackets), or (text, None).
+
+    `usable` decides whether what is left can stand as a name. It defaults to
+    the Latin-script test every stored name has to pass.
 
     A trailing bracket on a label is Wikidata disambiguating its own item:
     "Dushi (Baghlan Province)", "Encamp (Andorra)", "Floq (Klos)". This
@@ -215,7 +218,7 @@ def strip_qualifier(text):
         if depth:
             continue
         head, inner = text[:index].strip(), text[index + 1:-1].strip()
-        if head and inner and _usable(head):
+        if head and inner and (usable or _usable)(head):
             return head, inner
     return text, None
 
