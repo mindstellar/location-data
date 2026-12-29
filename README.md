@@ -75,9 +75,9 @@ id. A net count hides changes that cancel out; these do not.
 <!-- releases:start -->
 | Release | Countries | Divisions | Settlements | Added | Removed | Renamed | Moved > 1 km |
 |---|--:|--:|--:|--:|--:|--:|--:|
+| [`2026-12-29T1915Z`](https://geo.mindstellar.com/releases/2026-12-29T1915Z/manifest.json) | 255 (0) | 4,352 (−14) | 1,722,444 (+4,541) | 6,047 | 1,506 | 3,860 | 341 |
 | [`2026-12-12T1347Z`](https://geo.mindstellar.com/releases/2026-12-12T1347Z/manifest.json) | 255 (0) | 4,366 (0) | 1,717,903 (0) | 0 | 0 | 0 | 0 |
 | [`2026-12-01T0452Z`](https://geo.mindstellar.com/releases/2026-12-01T0452Z/manifest.json) | 255 (0) | 4,366 (+50) | 1,717,903 (+20,748) | 21,507 | 759 | 3,232 | 237 |
-| [`2026-10-26T1426Z`](https://geo.mindstellar.com/releases/2026-10-26T1426Z/manifest.json) | 255 (0) | 4,316 (+2) | 1,697,155 (+25,760) | 26,439 | 679 | 5,846 | 421 |
 <!-- releases:end -->
 
 "Moved" is a coordinate that changed by more than 1 km. Counts are as
