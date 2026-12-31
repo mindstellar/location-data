@@ -46,6 +46,9 @@ def manifest_path():
 MAX_COUNTRY_LOSS = 0.02
 MAX_CITY_LOSS = 0.10
 MIN_COORD_COVERAGE = 0.99
+# A good build leaves about 0.5% of cities in no division; one built without the
+# Natural Earth borders left 2.1%.
+MAX_UNASSIGNED = 0.01
 
 # Per-country floor: the two checks above are global sums, so a handful of
 # countries can be gutted while overall growth still passes comfortably (this
@@ -290,19 +293,22 @@ def capital_naming(data_dir=None):
 
 
 def coord_coverage():
-    """Fraction of cities across all country files that carry a coordinate."""
+    """Cities across all country files: total, without a coordinate, and in the
+    region named after their country because no division could be found."""
     with open(manifest_path(), encoding='utf-8') as handle:
         manifest = json.load(handle)
-    total = missing = 0
+    total = missing = unassigned = 0
     for entry in manifest['countries']:
         with open(os.path.join(BUILD_DIR, entry['files']['json']), encoding='utf-8') as handle:
             country = json.load(handle)
         for region in country['regions']:
+            if region.get('unassigned'):
+                unassigned += len(region['settlements'])
             for row in region['settlements']:
                 total += 1
                 if row.get('latitude') is None or row.get('longitude') is None:
                     missing += 1
-    return total, missing
+    return total, missing, unassigned
 
 
 def main():
@@ -326,13 +332,20 @@ def main():
 
     failures = []
 
-    total, missing = coord_coverage()
+    total, missing, unassigned = coord_coverage()
     coverage = (total - missing) / total if total else 0.0
     print('cities: %d, with coordinates: %d (%.2f%%)'
           % (total, total - missing, 100 * coverage))
     if coverage < MIN_COORD_COVERAGE:
         failures.append('coordinate coverage %.2f%% is below the %.0f%% floor'
                         % (100 * coverage, 100 * MIN_COORD_COVERAGE))
+
+    share = unassigned / total if total else 0.0
+    print('cities in no division: %d (%.2f%%)' % (unassigned, 100 * share))
+    if share > MAX_UNASSIGNED:
+        failures.append('%.2f%% of cities are in no division, above the %.0f%% '
+                        'ceiling -- were the admin-1 borders loaded?'
+                        % (100 * share, 100 * MAX_UNASSIGNED))
 
     # A country code that is not two capital letters is a subdivision that
     # Wikidata has labelled as a country, never a country.

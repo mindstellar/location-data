@@ -85,6 +85,21 @@ deterministic, so an unchanged Wikidata gives an identical `s_version`, and
 `publish.py` refuses to mint a release that already exists. That is the same
 property the abandoned GitHub workflow depended on, and it is worth keeping.
 
+### Each month, done means
+
+- [ ] The mirror's dump is newer than the current release, and the last month's
+      dump is gone from the work dir. A dump on disk is reused, not refetched.
+- [ ] Run with `--rescan`. Without it the old scan is reused and nothing changes.
+- [ ] Never skip `borders` on a rebuild: without it about 2% of cities land in
+      no division. `validate.py` fails above 1%.
+- [ ] `validate.py` says `OK`, every country code is two letters, and the country
+      count has not moved without a reason.
+- [ ] Read the top of `releases/<version>/changes.json` for edits to fix on Wikidata.
+- [ ] Commit the README table that `publish.py` rewrote.
+- [ ] `latest.json` on the domain names the new version.
+- [ ] Downstream consumers refreshed and checked live.
+- [ ] Delete the dump.
+
 ## Two buckets, and why
 
 `location-data` holds releases and is published at **https://geo.mindstellar.com**.

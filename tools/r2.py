@@ -36,6 +36,10 @@ import sys
 import threading
 
 
+# Keys this process took from .env rather than from its own environment.
+FROM_DOTENV = set()
+
+
 def _load_dotenv():
     """Read .env from the repository root into the environment.
 
@@ -58,6 +62,7 @@ def _load_dotenv():
         value = value.strip().strip('\'"')
         if key and value and key not in os.environ:
             os.environ[key] = value
+            FROM_DOTENV.add(key)
 
 
 _load_dotenv()

@@ -266,11 +266,15 @@ def stage_build(args, scan_dir, borders=None):
 def stage_publish(args, build_dir):
     run([sys.executable, os.path.join(ROOT, 'validate.py'), build_dir])
 
+    # A refresh runs for hours and .env can change under it, as it did when
+    # the account moved mid-run. Publishing re-reads .env rather than inherit
+    # what this process read at start; a value exported in the shell still wins.
+    env = {k: v for k, v in os.environ.items() if k not in r2.FROM_DOTENV}
     publish = [sys.executable, os.path.join(ROOT, 'tools', 'publish.py')]
-    run(publish + ['release', build_dir] + (['--dry-run'] if args.dry_run else []))
+    run(publish + ['release', build_dir] + (['--dry-run'] if args.dry_run else []), env=env)
     cache = os.path.expanduser(args.cache_dir)
     if os.path.isdir(cache) and os.listdir(cache):
-        run(publish + ['cache', cache] + (['--dry-run'] if args.dry_run else []))
+        run(publish + ['cache', cache] + (['--dry-run'] if args.dry_run else []), env=env)
 
 
 def main():
